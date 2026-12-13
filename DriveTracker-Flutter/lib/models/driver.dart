@@ -1,9 +1,11 @@
+import 'dart:typed_data';
+
 class Driver {
   final String id;
   final String name;
   final String licenseNumber;
   final String licenseCategory;
-  final String? photoPath;
+  final Uint8List? photoData;
   final DateTime createdAt;
 
   // Computed — populated by queries
@@ -15,7 +17,7 @@ class Driver {
     required this.name,
     required this.licenseNumber,
     required this.licenseCategory,
-    this.photoPath,
+    this.photoData,
     required this.createdAt,
     this.totalKm = 0,
     this.tripsCount = 0,
@@ -25,7 +27,7 @@ class Driver {
     String? name,
     String? licenseNumber,
     String? licenseCategory,
-    String? photoPath,
+    Uint8List? photoData,
     double? totalKm,
     int? tripsCount,
   }) {
@@ -34,7 +36,7 @@ class Driver {
       name: name ?? this.name,
       licenseNumber: licenseNumber ?? this.licenseNumber,
       licenseCategory: licenseCategory ?? this.licenseCategory,
-      photoPath: photoPath ?? this.photoPath,
+      photoData: photoData ?? this.photoData,
       createdAt: createdAt,
       totalKm: totalKm ?? this.totalKm,
       tripsCount: tripsCount ?? this.tripsCount,
@@ -46,7 +48,7 @@ class Driver {
         'name': name,
         'license_number': licenseNumber,
         'license_category': licenseCategory,
-        'photo_path': photoPath,
+        'photo_data': photoData,
         'created_at': createdAt.toIso8601String(),
       };
 
@@ -55,7 +57,7 @@ class Driver {
         name: map['name'] as String,
         licenseNumber: map['license_number'] as String,
         licenseCategory: map['license_category'] as String,
-        photoPath: map['photo_path'] as String?,
+        photoData: map['photo_data'] as Uint8List?,
         createdAt: DateTime.parse(map['created_at'] as String),
         totalKm: (map['total_km'] as num?)?.toDouble() ?? 0,
         tripsCount: (map['trips_count'] as num?)?.toInt() ?? 0,

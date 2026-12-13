@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 import '../models/driver.dart';
@@ -21,7 +21,7 @@ class DriversProvider extends ChangeNotifier {
     required String name,
     required String licenseNumber,
     required String licenseCategory,
-    String? photoPath,
+    Uint8List? photoData,
   }) async {
     if (name.trim().isEmpty) {
       errorMessage = 'O nome não pode ser vazio.';
@@ -39,7 +39,7 @@ class DriversProvider extends ChangeNotifier {
       name: name.trim(),
       licenseNumber: licenseNumber.trim(),
       licenseCategory: licenseCategory,
-      photoPath: photoPath,
+      photoData: photoData,
       createdAt: DateTime.now(),
     );
     await _db.insertDriver(driver);
@@ -52,24 +52,19 @@ class DriversProvider extends ChangeNotifier {
     required String name,
     required String licenseNumber,
     required String licenseCategory,
-    String? photoPath,
+    Uint8List? photoData,
   }) async {
     final updated = driver.copyWith(
       name: name.trim(),
       licenseNumber: licenseNumber.trim(),
       licenseCategory: licenseCategory,
-      photoPath: photoPath ?? driver.photoPath,
+      photoData: photoData ?? driver.photoData,
     );
     await _db.updateDriver(updated);
     await load();
   }
 
   Future<void> deleteDriver(Driver driver) async {
-    // Remove photo file if exists
-    if (driver.photoPath != null) {
-      final f = File(driver.photoPath!);
-      if (await f.exists()) await f.delete();
-    }
     await _db.deleteDriver(driver.id);
     await load();
   }

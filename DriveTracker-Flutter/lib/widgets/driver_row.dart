@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import '../models/driver.dart';
 
@@ -38,10 +37,10 @@ class DriverRow extends StatelessWidget {
   }
 
   Widget _avatar() {
-    if (driver.photoPath != null) {
+    if (driver.photoData != null) {
       return CircleAvatar(
         radius: 26,
-        backgroundImage: FileImage(File(driver.photoPath!)),
+        backgroundImage: MemoryImage(driver.photoData!),
       );
     }
     return CircleAvatar(

@@ -1,4 +1,5 @@
-import 'dart:io';
+import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -18,7 +19,7 @@ class _AddEditDriverScreenState extends State<AddEditDriverScreen> {
   late final TextEditingController _name;
   late final TextEditingController _license;
   String _category = 'B';
-  String? _photoPath;
+  Uint8List? _photoData;
 
   static const _categories = ['A', 'B', 'C', 'D', 'E', 'AB', 'AC', 'AD', 'AE'];
 
@@ -30,7 +31,7 @@ class _AddEditDriverScreenState extends State<AddEditDriverScreen> {
     _name = TextEditingController(text: widget.driver?.name ?? '');
     _license = TextEditingController(text: widget.driver?.licenseNumber ?? '');
     _category = widget.driver?.licenseCategory ?? 'B';
-    _photoPath = widget.driver?.photoPath;
+    _photoData = widget.driver?.photoData;
   }
 
   @override
@@ -67,9 +68,9 @@ class _AddEditDriverScreenState extends State<AddEditDriverScreen> {
                 child: CircleAvatar(
                   radius: 48,
                   backgroundImage:
-                      _photoPath != null ? FileImage(File(_photoPath!)) : null,
+                      _photoData != null ? MemoryImage(_photoData!) : null,
                   backgroundColor: Colors.blue.withOpacity(0.1),
-                  child: _photoPath == null
+                  child: _photoData == null
                       ? const Icon(Icons.camera_alt, size: 36, color: Colors.blue)
                       : null,
                 ),
@@ -136,27 +137,38 @@ class _AddEditDriverScreenState extends State<AddEditDriverScreen> {
 
   Future<void> _pickPhoto() async {
     final picker = ImagePicker();
-    final result = await showModalBottomSheet<ImageSource>(
-      context: context,
-      builder: (_) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.camera_alt),
-            title: const Text('Câmera'),
-            onTap: () => Navigator.pop(context, ImageSource.camera),
-          ),
-          ListTile(
-            leading: const Icon(Icons.photo_library),
-            title: const Text('Galeria'),
-            onTap: () => Navigator.pop(context, ImageSource.gallery),
-          ),
-        ],
-      ),
-    );
-    if (result == null) return;
-    final file = await picker.pickImage(source: result, imageQuality: 70);
-    if (file != null) setState(() => _photoPath = file.path);
+
+    ImageSource? source;
+    if (kIsWeb) {
+      // Camera may not be available on web; go straight to gallery
+      source = ImageSource.gallery;
+    } else {
+      source = await showModalBottomSheet<ImageSource>(
+        context: context,
+        builder: (_) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.camera_alt),
+              title: const Text('Câmera'),
+              onTap: () => Navigator.pop(context, ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('Galeria'),
+              onTap: () => Navigator.pop(context, ImageSource.gallery),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (source == null) return;
+    final file = await picker.pickImage(source: source, imageQuality: 70);
+    if (file != null) {
+      final bytes = await file.readAsBytes();
+      setState(() => _photoData = bytes);
+    }
   }
 
   Future<void> _save() async {
@@ -169,14 +181,14 @@ class _AddEditDriverScreenState extends State<AddEditDriverScreen> {
         name: _name.text,
         licenseNumber: _license.text,
         licenseCategory: _category,
-        photoPath: _photoPath,
+        photoData: _photoData,
       );
     } else {
       await vm.addDriver(
         name: _name.text,
         licenseNumber: _license.text,
         licenseCategory: _category,
-        photoPath: _photoPath,
+        photoData: _photoData,
       );
     }
 

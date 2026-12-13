@@ -20,6 +20,11 @@ class LocationService {
   ValueListenable<double> get speedListenable => _speedNotifier;
 
   Future<bool> requestPermission() async {
+    // On web, the browser handles location permission via the Geolocation API.
+    // geolocator's checkPermission/requestPermission on web may throw or return
+    // LocationPermission.always without actually requesting — skip the guard.
+    if (kIsWeb) return true;
+
     LocationPermission perm = await Geolocator.checkPermission();
     if (perm == LocationPermission.denied) {
       perm = await Geolocator.requestPermission();
