@@ -6,7 +6,7 @@ Gestão de chamados internos de TI com triagem automática, feita em OutSystems 
 
 - **Aplicação:** https://personal-o3bwdzzi-dev.outsystems.app/TriaChamados
 - **Vídeo:** [LINK DO VÍDEO]
-- **Autor:** [SEU NOME]
+- **Autor:** Mauro Roberto da Cruz Cunha
 
 ## Problema
 

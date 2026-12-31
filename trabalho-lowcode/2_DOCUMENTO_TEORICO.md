@@ -102,6 +102,8 @@ A perda é clara: a regra não entende contexto. "A impressora **não** está ma
 | Notebook não liga | Hardware, Alta |
 | Pintura de parede | Outros, Baixa |
 
+Testei também o fluxo e os prazos. O app recusou resolver um chamado ainda aberto e resolver sem descrever a solução. Na verificação de atrasos, 3 chamados subiram de prioridade na primeira execução e nenhum na segunda, o que confirma que cada um é escalado uma única vez.
+
 # 6. Acessibilidade, dados e uso responsável
 
 **Acessibilidade.** Os campos têm rótulo visível, e status, prioridade e categoria aparecem sempre por escrito, não só como cor, para quem não distingue as cores ou usa leitor de tela.
