@@ -1,10 +1,10 @@
 # TriaChamados
 
-Gestão de chamados internos de TI com triagem automática, feita em OutSystems.
+Gestão de chamados internos de TI com triagem automática, feita em OutSystems Developer Cloud (ODC).
 
-> **Antes de entregar:** complete os trechos entre `[ ]`, retire o que não foi implementado e apague este aviso.
+> **Antes de entregar:** complete os trechos entre `[ ]`, inclua os prints e apague este aviso.
 
-- **Aplicação:** [LINK DO APP]
+- **Aplicação:** https://personal-o3bwdzzi-dev.outsystems.app/TriaChamados
 - **Vídeo:** [LINK DO VÍDEO]
 - **Autor:** [SEU NOME]
 
@@ -18,6 +18,7 @@ Quando os pedidos de suporte chegam por mensagem, planilha e conversa, alguém p
 - Explicação de cada classificação, com os termos encontrados.
 - Correção manual da categoria.
 - Fluxo de status com regras: Aberto, Em atendimento, Resolvido e Cancelado.
+- Login com três perfis: Admin, Técnico e Solicitante.
 - Histórico de tudo o que aconteceu em cada chamado.
 - Aumento automático da prioridade quando o prazo vence.
 - Painel com chamados em aberto, atrasados, sugestões mantidas e gráfico por categoria.
@@ -26,11 +27,11 @@ Quando os pedidos de suporte chegam por mensagem, planilha e conversa, alguém p
 
 ![Arquitetura em três camadas](img/arquitetura.png)
 
-| Camada | Módulo | Responsabilidade |
+| Camada | Onde está | Responsabilidade |
 |---|---|---|
-| Interface | `TriaChamados` | Telas e navegação |
-| Core | `Chamados_CS` | Entidades, regras, workflow e Timer |
-| Foundation | `Texto_Lib` | Normalização de texto, sem regra de negócio |
+| Interface | Telas do app `TriaChamados` | Telas e navegação |
+| Core | Entidades e Server Actions do mesmo app | Dados, regras, workflow e Timer |
+| Foundation | Biblioteca `Texto_Lib` | Normalização de texto, sem regra de negócio |
 
 ![Modelo de dados](img/modelo.png)
 
@@ -49,9 +50,9 @@ A triagem procura no texto os termos cadastrados em `RegraTriagem`. Cada termo s
 
 ## Tecnologias
 
-- OutSystems [VERSÃO: 11 ou ODC], Reactive Web
+- OutSystems Developer Cloud, com ODC Studio e Mentor
 - OutSystems UI
-- OutSystems Charts (componente do Forge)
+- [COMPONENTE DO FORGE: confirmar o nome na aba Producers]
 
 ## Prints
 
@@ -59,20 +60,25 @@ A triagem procura no texto os termos cadastrados em `RegraTriagem`. Cada termo s
 
 ## Como testar
 
-1. Abra o link da aplicação. Não é preciso login.
-2. Em **Novo chamado**, use o título "Internet caiu no setor" e a descrição "Ninguém consegue trabalhar, está tudo parado."
-3. Confira o resultado esperado: categoria **Rede**, prioridade **Crítica** e a explicação com os termos.
-4. Tente resolver sem iniciar o atendimento. O app deve recusar.
-5. Inicie o atendimento, resolva e veja o histórico.
-6. No **Painel**, clique em **Verificar atrasos agora**.
+1. Abra o link e escolha **Matthew Shelton (Admin)**, um dos usuários de exemplo da tela de login.
+2. No **Painel**, clique em **Carregar demonstração**. Isso apaga os chamados atuais e cria 8 fictícios.
+3. Em **Chamados > Novo chamado**, use o título "Internet caiu no setor" e a descrição "Ninguém consegue trabalhar, está tudo parado."
+4. Confira o resultado esperado: categoria **Rede**, prioridade **Crítica** e a explicação com os termos.
+5. Tente resolver sem iniciar o atendimento, com qualquer observação. O app deve recusar.
+6. Inicie o atendimento, descreva a solução, resolva e veja o histórico.
+7. No **Painel**, clique em **Verificar atrasos agora**. Logo após a carga, 3 chamados são escalados.
+
+O ambiente é gratuito e pode ficar pausado depois de um período sem uso. O vídeo mostra o app funcionando.
 
 ## Limitações
 
-- Não há login. O nome de quem atende é digitado, o que serve para demonstração, mas não para produção.
+- A tela de login oferece usuários de exemplo, que precisariam ser retirados em um uso real.
 - A triagem só reconhece termos cadastrados e não entende negações nem contexto.
 - O prazo conta horas corridas, sem considerar expediente ou feriados.
 - Todos os dados de exemplo são fictícios.
 
 ## Uso de IA na elaboração
 
-O Claude foi usado para apoiar o planejamento, a definição e a simulação das regras de triagem, o guia de montagem e a redação dos documentos. A montagem no OutSystems, os testes e a revisão foram feitos pelo autor. [CONFIRME OU AJUSTE]
+- **Claude:** planejamento, regras de triagem e sua simulação, instruções de montagem e redação dos documentos.
+- **Mentor (OutSystems):** geração da base do app e das ações, a partir das especificações.
+- **Autor:** condução da montagem, testes e revisão final. [CONFIRME OU AJUSTE]

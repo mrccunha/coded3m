@@ -23,19 +23,19 @@ Decidi não pedir a prioridade ao solicitante, porque quem abre um chamado tende
 
 # 2. Arquitetura
 
-A aplicação segue as três camadas do Architecture Canvas, com um módulo em cada uma.
+A aplicação foi feita no OutSystems Developer Cloud (ODC) e segue as três camadas do Architecture Canvas.
 
 ![Arquitetura em três camadas](img/arquitetura.png)
 
-| Camada | Módulo | O que contém | Por que está aqui |
+| Camada | Onde está | O que contém | Por que está aqui |
 |---|---|---|---|
-| Interface | `TriaChamados` | Quatro telas | Só apresenta dados e chama ações |
-| Core | `Chamados_CS` | Entidades, regras, workflow e Timer | Concentra tudo o que é do negócio |
-| Foundation | `Texto_Lib` | Normalização de texto | Não conhece chamados; serve a outros sistemas |
+| Interface | Telas do app `TriaChamados` | Painel, lista, detalhe, formulário e regras | Apresenta dados e chama ações |
+| Core | Entidades e Server Actions do mesmo app | Triagem, workflow, histórico, prazos e Timer | Concentra tudo o que é do negócio |
+| Foundation | Biblioteca `Texto_Lib` | `NormalizarTexto` | Não conhece chamados; serve a outros sistemas |
 
-As dependências seguem um só sentido, da Interface para a Foundation. As entidades são expostas como somente leitura, de modo que a tela não consegue gravar direto no banco. Toda alteração passa por uma ação do Core, que valida as regras e registra o histórico.
+No ODC não existem os módulos do OutSystems 11. Por isso, só a Foundation ficou fisicamente separada, em uma biblioteca com versão própria. Interface e Core estão no mesmo app, e a divisão entre eles é lógica: as telas não decidem regras, apenas chamam ações como `AbrirChamado` e `AlterarStatus`.
 
-Três módulos são mais do que um app deste tamanho exigiria. Aceitei esse custo porque a separação permite criar depois uma versão para celular, por exemplo, sem reescrever as regras.
+Separar também o Core em outro app traria mais isolamento, mas exigiria publicar e manter mais um app. Para um único processo e uma única interface, o custo não se justificava.
 
 # 3. Modelagem dos dados
 
@@ -43,7 +43,7 @@ Três módulos são mais do que um app deste tamanho exigiria. Aceitei esse cust
 
 | Entidade | Tipo | Função |
 |---|---|---|
-| `Chamado` | Dinâmica | Registro principal |
+| `Chamado` | Dinâmica | Registro principal, ligado ao usuário que abriu |
 | `HistoricoChamado` | Dinâmica | Eventos de cada chamado (1 chamado para N eventos) |
 | `RegraTriagem` | Dinâmica | Termos e pontos usados na classificação |
 | `Categoria`, `Prioridade`, `Status` | Estáticas | Listas fixas, usadas também na lógica |
@@ -52,19 +52,19 @@ As principais decisões foram:
 
 - **Guardar duas categorias.** `CategoriaSugeridaId` registra o que o sistema propôs, e `CategoriaId`, a categoria atual. A comparação mostra com que frequência a sugestão foi mantida.
 - **Deixar as regras em uma tabela.** Um termo novo entra como dado, sem mudança na lógica.
-- **Colocar o prazo na prioridade.** O número de horas fica em `Prioridade.PrazoHoras`, e não espalhado pelo código.
+- **Concentrar o prazo em uma ação.** `ObterPrazoHoras` devolve as horas de cada prioridade. Preferi isso a refazer a entidade `Prioridade`, que já estava ligada a telas e gráficos.
 - **Separar o histórico.** Assim, uma mudança de status não apaga o que aconteceu antes.
 
 # 4. Regras de negócio e workflow
 
 | De | Para | Exigência |
 |---|---|---|
-| Aberto | Em atendimento | Nome do técnico |
+| Aberto | Em atendimento | O técnico logado vira o responsável |
 | Em atendimento | Resolvido | Descrição da solução |
 | Aberto ou Em atendimento | Cancelado | Justificativa |
 | Resolvido | Em atendimento | Motivo da reabertura |
 
-Qualquer outra mudança é recusada com uma mensagem. Um chamado não pode, por exemplo, ir de Aberto para Resolvido sem que alguém assuma o atendimento. A regra fica no Core, então vale mesmo que uma tela nova esqueça de escondê-la.
+Os textos exigidos precisam ter pelo menos 10 caracteres, e só os perfis Admin e Técnico podem mudar o status. Qualquer outra mudança é recusada com uma mensagem. Um chamado não pode, por exemplo, ir de Aberto para Resolvido sem que alguém assuma o atendimento. A regra fica no Core, então vale mesmo que uma tela nova esqueça de escondê-la.
 
 O prazo é calculado na abertura: 4 horas para Crítica, 8 para Alta, 24 para Média e 72 para Baixa. São horas corridas. Considerar expediente e feriados exigiria um calendário, que ficou fora desta versão.
 
@@ -91,17 +91,28 @@ A busca considera a palavra inteira. Se procurasse qualquer trecho, "parede" ser
 
 A perda é clara: a regra não entende contexto. "A impressora **não** está mais com erro" ainda soma pontos para "erro". Se a equipe corrigir muitas sugestões, esse é o sinal de que vale testar um modelo de IA, trocando apenas a ação `ClassificarChamado`.
 
+**Testes.** Conferi no app o resultado previsto para quatro chamados:
+
+| Chamado | Resultado obtido |
+|---|---|
+| Internet caiu no setor | Rede, Crítica |
+| Sistema fora do ar | Sistema, Crítica |
+| Notebook não liga | Hardware, Alta |
+| Pintura de parede | Outros, Baixa |
+
 # 6. Acessibilidade, dados e uso responsável
 
-**Acessibilidade.** Os campos têm rótulo associado, e o atraso aparece como texto, não só como cor, para quem não distingue as cores ou usa leitor de tela. [CONFERIR no app]
+**Acessibilidade.** Os campos têm rótulo visível, e status, prioridade e categoria aparecem sempre por escrito, não só como cor, para quem não distingue as cores ou usa leitor de tela.
 
-**Dados pessoais.** O formulário pede apenas nome e setor, e um aviso orienta a não informar senhas. Os dados de demonstração são fictícios.
+**Dados pessoais.** O formulário pede apenas nome e setor, e um aviso orienta a não informar senhas nem dados pessoais reais. Os dados de demonstração são fictícios.
 
 **Controle humano.** O sistema sugere e explica, e a equipe pode corrigir a categoria. O histórico diferencia o que foi feito pela automação e o que foi feito por uma pessoa.
 
 **Desempenho e sustentabilidade.** A triagem é uma única passagem por uma lista curta de regras, sem chamada externa, e a verificação de atrasos roda uma vez por dia, em vez de consultar o banco a todo momento.
 
-**Limitação assumida.** A demonstração é aberta, sem login, para facilitar a avaliação. Por isso, o nome do técnico é apenas digitado. Um uso real exigiria autenticação e perfis de acesso.
+**Acesso.** O app tem login e três perfis: Admin, Técnico e Solicitante. A permissão é verificada dentro da ação, no servidor, e não só pela presença do botão na tela.
+
+**Limitação assumida.** A tela de login oferece usuários de exemplo, para facilitar a avaliação. Em um uso real, eles precisariam ser retirados.
 
 # 7. O que aprendi durante o desenvolvimento
 
@@ -109,7 +120,9 @@ A perda é clara: a regra não entende contexto. "A impressora **não** está ma
 
 # 8. Uso de IA na elaboração
 
-O Claude foi usado como apoio no planejamento, na definição e na simulação das regras de triagem e na redação deste documento. A montagem no OutSystems, os testes e a revisão final foram feitos por mim. [CONFIRME OU AJUSTE]
+Usei duas ferramentas de IA como apoio. O **Claude** ajudou no planejamento, na definição e simulação das regras de triagem, nas instruções de montagem e na redação deste documento. O **Mentor**, do OutSystems, gerou a base do app e as ações a partir dessas especificações.
+
+Coube a mim conduzir a montagem, testar o app, conferir os resultados e fazer a revisão final. A IA apoiou a construção; a triagem em si funciona por regras, sem modelo de IA. [CONFIRME OU AJUSTE]
 
 # Referências
 
