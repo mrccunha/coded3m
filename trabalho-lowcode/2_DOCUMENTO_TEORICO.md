@@ -35,6 +35,8 @@ A aplicação foi feita no OutSystems Developer Cloud (ODC) e segue as três cam
 
 No ODC não existem os módulos do OutSystems 11. Por isso, só a Foundation ficou fisicamente separada, em uma biblioteca com versão própria. Interface e Core estão no mesmo app, e a divisão entre eles é lógica: as telas não decidem regras, apenas chamam ações como `AbrirChamado` e `AlterarStatus`.
 
+Os gráficos do painel usam o **OutSystems Charts**, componente do Forge. Preferi um componente pronto e mantido pela OutSystems a construir gráficos do zero.
+
 Separar também o Core em outro app traria mais isolamento, mas exigiria publicar e manter mais um app. Para um único processo e uma única interface, o custo não se justificava.
 
 # 3. Modelagem dos dados

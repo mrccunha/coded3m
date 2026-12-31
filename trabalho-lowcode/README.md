@@ -52,11 +52,21 @@ A triagem procura no texto os termos cadastrados em `RegraTriagem`. Cada termo s
 
 - OutSystems Developer Cloud, com ODC Studio e Mentor
 - OutSystems UI
-- [COMPONENTE DO FORGE: confirmar o nome na aba Producers]
+- OutSystems Charts 3.13.1, componente do [Forge](https://www.outsystems.com/forge/component-overview/4141/outsystems-charts)
+- Texto_Lib 1.0.0, biblioteca própria
 
 ## Prints
 
-[INSERIR: lista, novo chamado, detalhe, painel e fluxo da triagem]
+![Painel](img/painel.png)
+
+![Lista de chamados](img/lista.png)
+
+![Novo chamado](img/novo.png)
+
+![Detalhe com a explicação da triagem](img/detalhe.png)
+
+![Fluxo da ação ClassificarChamado](img/workflow.png)
+
 
 ## Como testar
 
