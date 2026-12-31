@@ -3,7 +3,7 @@
 Gestão de chamados internos de TI com triagem automática, feita em OutSystems Developer Cloud (ODC).
 
 - **Aplicação:** https://personal-o3bwdzzi-dev.outsystems.app/TriaChamados
-- **Vídeo:** [LINK DO VÍDEO]
+- **Vídeo:** https://www.youtube.com/watch?v=F37xVAXNE2A
 - **Autor:** Mauro Roberto da Cruz Cunha
 
 ## Problema
