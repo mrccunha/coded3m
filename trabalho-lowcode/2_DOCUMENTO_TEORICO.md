@@ -1,7 +1,7 @@
 ---
 title: "TriaChamados: gestão de chamados internos com triagem automática"
 subtitle: "Desenvolvimento de Aplicações Web Low Code – Análise e Discussão"
-author: "[SEU NOME] – [RA] – UniFECAF"
+author: "Mauro Roberto da Cruz Cunha – RA [RA] – UniFECAF"
 date: "31 de dezembro de 2026"
 ---
 
@@ -9,7 +9,7 @@ date: "31 de dezembro de 2026"
 
 Em muitas empresas, os pedidos de suporte interno chegam por mensagem, planilha e conversa de corredor. Isso traz três problemas. Alguém precisa ler e distribuir cada pedido, os casos urgentes se misturam aos demais, e o gestor só descobre um atraso quando alguém reclama.
 
-[PREENCHER: 2 ou 3 frases com uma situação real que você viveu ou observou. Não cite nomes nem dados da empresa.]
+Ao longo da minha trajetória profissional, vi isso acontecer diversas vezes. O pedido chegava por mensagem, ninguém anotava, e só se descobria quando a pessoa cobrava. É muito mais comum do que se imagina.
 
 O projeto atende a três públicos:
 
@@ -120,13 +120,17 @@ Testei também o fluxo e os prazos. O app recusou resolver um chamado ainda aber
 
 # 7. O que aprendi durante o desenvolvimento
 
-[PREENCHER depois de montar o app, com as suas palavras. Sugestões: o que deu mais trabalho; o que você mudou ou cortou por causa do tempo; o que faria diferente.]
+O que deu mais trabalho foi entender o ODC. O plano inicial previa os módulos do OutSystems 11, e precisei adaptar a arquitetura: a Foundation virou uma biblioteca, e o Core ficou no mesmo app das telas.
+
+Também aprendi a não aceitar toda sugestão da ferramenta. Para incluir o prazo na prioridade, o Mentor propôs remover a entidade `Prioridade` e refazer as ligações com as telas. Recusei e resolvi com a ação `ObterPrazoHoras`, sem desmontar o que já funcionava.
+
+Com mais tempo, eu testaria o app com usuários reais, para descobrir quais termos faltam na triagem. Também testaria um modelo de IA na classificação, comparando os resultados com os das regras atuais.
 
 # 8. Uso de IA na elaboração
 
 Usei duas ferramentas de IA como apoio. O **Claude** ajudou no planejamento, na definição e simulação das regras de triagem, nas instruções de montagem e na redação deste documento. O **Mentor**, do OutSystems, gerou a base do app e as ações a partir dessas especificações.
 
-Coube a mim conduzir a montagem, testar o app, conferir os resultados e fazer a revisão final. A IA apoiou a construção; a triagem em si funciona por regras, sem modelo de IA. [CONFIRME OU AJUSTE]
+Coube a mim conduzir a montagem, testar o app, conferir os resultados e fazer a revisão final. A IA apoiou a construção; a triagem em si funciona por regras, sem modelo de IA.
 
 # Referências
 
