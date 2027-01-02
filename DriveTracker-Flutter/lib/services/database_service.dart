@@ -1,8 +1,9 @@
 import 'dart:convert';
 import 'dart:typed_data';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
 import 'package:sembast/sembast.dart';
 import 'package:sembast/sembast_io.dart';
+import 'package:sembast/sembast_memory.dart';
 import 'package:sembast_web/sembast_web.dart';
 import '../models/driver.dart';
 import '../models/trip.dart';
@@ -26,7 +27,16 @@ class DatabaseService {
 
   Future<Database> _initDb() async {
     if (kIsWeb) {
-      return databaseFactoryWeb.openDatabase('drive_tracker.db');
+      // IndexedDB can be missing or blocked (private mode, sandboxed frames).
+      // Fall back to an in-memory database so the screens still work.
+      try {
+        return await databaseFactoryWeb
+            .openDatabase('drive_tracker.db')
+            .timeout(const Duration(seconds: 5));
+      } catch (e) {
+        debugPrint('IndexedDB indisponível, usando banco em memória: $e');
+        return databaseFactoryMemory.openDatabase('drive_tracker.db');
+      }
     }
     // Native: use sembast_io with app documents directory
     // We import path_provider only on native via conditional import workaround
